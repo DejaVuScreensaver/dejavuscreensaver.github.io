@@ -1,11 +1,6 @@
-# DejaVuScreensaver website
+# Legacy Screen Savor website redirect
 
-Static website for `dejavuscreensaver.github.io`.
-
-The demo photography in `assets/` was generated specifically for this website and contains no private Photos library content.
-
-## Local preview
-
-```sh
-python3 -m http.server 8080
-```
+DejaVuScreensaver is now Screen Savor. This site preserves the old Pages address
+and redirects visitors to https://macscreensavor.github.io, keeping the path,
+query string, and fragment. The original app repository and Sparkle feed remain
+online for existing installations.
