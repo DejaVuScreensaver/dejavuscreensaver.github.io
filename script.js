@@ -237,10 +237,10 @@ if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-mot
   observer.observe(settingsReveal.querySelector(".mac-menubar"));
 }
 
-// Live release version and download count from GitHub.
-// The count is hidden when zero; both keep their HTML fallback on failure.
+// Live release version, DMG size, and download count from GitHub.
+// Size and count stay hidden when unavailable; version keeps its HTML fallback.
 const DL_MIN = 1;
-const DL_KEY = "release-info-v3";
+const DL_KEY = "release-info-v4";
 const dlEls = [...document.querySelectorAll(".dl-count")];
 
 async function releaseInfo() {
@@ -254,7 +254,8 @@ async function releaseInfo() {
   const latest = releases[0];
   const version = latest.name?.match(/\d+\.\d+\.\d+(?: \(\d+\))?/)?.[0] || latest.tag_name.replace(/^v/, "");
   const downloads = releases.flatMap((r) => r.assets).filter((a) => a.name.endsWith(".dmg")).reduce((sum, a) => sum + a.download_count, 0);
-  const info = { version, downloads, t: Date.now() };
+  const size = latest.assets.find((a) => a.name === "DejaVuScreensaver.dmg")?.size;
+  const info = { version, downloads, size, t: Date.now() };
   try { sessionStorage.setItem(DL_KEY, JSON.stringify(info)); } catch {}
   return info;
 }
@@ -275,8 +276,14 @@ function countUp(el, n) {
 }
 
 if (dlEls.length) {
-  releaseInfo().then(({ version, downloads }) => {
+  releaseInfo().then(({ version, downloads, size }) => {
     document.querySelectorAll(".release-version").forEach((el) => { el.textContent = `v${version}`; });
+    if (Number.isFinite(size) && size > 0) {
+      document.querySelectorAll(".release-size").forEach((el) => {
+        el.textContent = ` · ${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(size / 1e6)} MB`;
+        el.hidden = false;
+      });
+    }
     if (downloads < DL_MIN) return;
     if (!("IntersectionObserver" in window)) return dlEls.forEach((el) => countUp(el, downloads));
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
